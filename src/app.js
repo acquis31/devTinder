@@ -1,5 +1,8 @@
 const express = require("express");
 const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
+const {userAuth, authUser} = require("./middlewares/auth");
+const cookieParser = require("cookie-parser");
 const connectDB = require("./config/database");
 
 const User = require("./models/user");
@@ -8,6 +11,7 @@ const { validateSignUpData } = require("./Utils/validation")
 const app = express();
 
 app.use(express.json());
+app.use(cookieParser());
 
 
 
@@ -37,9 +41,13 @@ app.post("/login", async (req, res) => {
          throw new Error("Invalid Credential")
       }
 
-      const isPasswordValid = await bcrypt.compare(password, user.password);
+      const isPasswordValid = await user.validatePassword(password);
 
       if (isPasswordValid) {
+
+         const token = await user.getJWT();
+
+         res.cookie("token", token);
          res.send("Login Successful!!")
       }
       else {
@@ -56,6 +64,44 @@ app.post("/login", async (req, res) => {
    }
 
 })
+
+app.get("/profile",authUser, async (req, res) => {
+   try {
+      
+
+      const user = req.user;
+      res.send(user);
+
+
+
+   }
+   catch (error) {
+      res.status(400).send("ERROR: " + error.message)
+   }
+
+
+
+
+})
+
+app.post("/sendConnectionRequest",authUser, async (req, res) => {
+   
+      
+
+      const user = req.user;
+     
+      res.send(user.firstName + " sent the request !");
+
+
+
+   
+
+
+
+
+})
+
+
 app.get("/user", async (req, res) => {
    const userEmail = req.body.emailId;
 

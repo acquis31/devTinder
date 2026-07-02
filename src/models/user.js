@@ -1,12 +1,14 @@
 const mongoose = require("mongoose");
-const validator = require("validator")
+const validator = require("validator");
+const jwt = require("jsonwebtoken");
+const bcrypt = require("bcrypt");
 
 const userSchema = new mongoose.Schema({
     firstName: {
         type: String,
         required: true,
-        minLength:4,
-        maxLength:50
+        minLength: 4,
+        maxLength: 50
     },
     lastName: {
         type: String
@@ -17,8 +19,8 @@ const userSchema = new mongoose.Schema({
         unique: true,
         lowercase: true,
         trim: true,
-         validate(value){
-            if(!validator.isEmail(value)){
+        validate(value) {
+            if (!validator.isEmail(value)) {
                 throw new Error("Enter valid email")
             }
         }
@@ -26,8 +28,8 @@ const userSchema = new mongoose.Schema({
     password: {
         type: String,
         required: true,
-        validate(value){
-            if(!validator.isStrongPassword(value)){
+        validate(value) {
+            if (!validator.isStrongPassword(value)) {
                 throw new Error("Enter strong password")
             }
         }
@@ -38,8 +40,8 @@ const userSchema = new mongoose.Schema({
     },
     gender: {
         type: String,
-        validate(value){
-            if(!["male","female","others"].includes(value)){
+        validate(value) {
+            if (!["male", "female", "others"].includes(value)) {
                 throw new Error("Gender data is not valid")
             }
         }
@@ -47,8 +49,8 @@ const userSchema = new mongoose.Schema({
     photoURL: {
         type: String,
         default: "https://t4.ftcdn.net/jpg/02/44/43/69/360_F_244436923_vkMe10KKKiw5bjhZeRDT05moxWcPpdmb.jpg",
-         validate(value){
-            if(!validator.isURL(value)){
+        validate(value) {
+            if (!validator.isURL(value)) {
                 throw new Error("Enter strong password")
             }
         }
@@ -62,7 +64,20 @@ const userSchema = new mongoose.Schema({
 
     }
 
-},{timeStamp:true});
+}, { timeStamp: true });
+
+userSchema.methods.getJWT = async function () {
+    const user = this;
+    const token = await jwt.sign({ _id: user._id }, "DEVtinder@123", { expiresIn: "7d" });
+    return token;
+};
+
+userSchema.methods.validatePassword = async function (passwordEnteredByUser) {
+    user = this;
+    passwordHash = user.password;
+    const isPasswordValid = await bcrypt.compare(passwordEnteredByUser, passwordHash);
+    return isPasswordValid;
+}
 
 
 
