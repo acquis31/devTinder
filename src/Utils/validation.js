@@ -13,5 +13,11 @@ const validateSignUpData = (req)=>{
         throw new Error("Please enter strong password")
     }
 }
+const validateEditProfileData = (req) => {
+    const allowedEditFields= ["firstName","lastName","password","gender","about","skills","photoURL"];
+    const isAllowed = Object.keys(req.body).every((field)=>allowedEditFields.includes(field));
+    return isAllowed;
 
-module .exports ={validateSignUpData};
+}
+
+module .exports ={validateSignUpData,validateEditProfileData};
