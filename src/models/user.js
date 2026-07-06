@@ -1,6 +1,8 @@
 const mongoose = require("mongoose");
 const validator = require("validator");
 const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
+
 
 const userSchema = new mongoose.Schema({
     firstName: {
@@ -50,7 +52,7 @@ const userSchema = new mongoose.Schema({
         default: "https://t4.ftcdn.net/jpg/02/44/43/69/360_F_244436923_vkMe10KKKiw5bjhZeRDT05moxWcPpdmb.jpg",
         validate(value) {
             if (!validator.isURL(value)) {
-                throw new Error("Enter strong password")
+                throw new Error("Enter valid URL ")
             }
         }
     },
@@ -63,7 +65,7 @@ const userSchema = new mongoose.Schema({
 
     }
 
-}, { timeStamp: true });
+}, { timeStamps: true });
 
 userSchema.methods.getJWT = async function () {
     const user = this;
@@ -72,8 +74,8 @@ userSchema.methods.getJWT = async function () {
 };
 
 userSchema.methods.validatePassword = async function (passwordEnteredByUser) {
-    user = this;
-    passwordHash = user.password;
+    const user = this;
+    const passwordHash = user.password;
     const isPasswordValid = await bcrypt.compare(passwordEnteredByUser, passwordHash);
     return isPasswordValid;
 }
